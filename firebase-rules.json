@@ -1,0 +1,78 @@
+{
+  "rules": {
+    "games": {
+      "$code": {
+        ".read": true,
+        ".write": "$code.matches(/^[a-z0-9]+$/) && $code.length >= 8 && $code.length <= 12",
+        ".validate": "newData.hasChildren(['v', 'seed', 'state', 't'])",
+        "v": { ".validate": "newData.val() === 1" },
+        "at": { ".validate": "newData.isNumber()" },
+        "t": { ".validate": "newData.isNumber()" },
+        "hand": { ".validate": "newData.isNumber()" },
+        "dealer": { ".validate": "newData.isNumber()" },
+        "state": { ".validate": "newData.val() === 'open' || newData.val() === 'playing'" },
+        "seed": { ".validate": "newData.isString() && newData.val().length < 40 && (!data.exists() || data.val() === newData.val())" },
+        "seats": {
+          "$s": {
+            ".validate": "$s.matches(/^[0-3]$/) && newData.hasChild('n') && (!data.exists() || (data.child('n').val() === newData.child('n').val() && data.child('u').val() === newData.child('u').val()))",
+            "n": { ".validate": "newData.isString() && newData.val().length <= 16" },
+            "u": { ".validate": "newData.isString() && newData.val().length < 40" },
+            "b": { ".validate": "newData.isString() && newData.val().length < 12" },
+            "$other": { ".validate": false }
+          }
+        },
+        "wins": { "$s": { ".validate": "$s.matches(/^[0-3]$/) && newData.isNumber()" } },
+        "wait": { "$s": { ".validate": "$s.matches(/^[0-3]$/) && newData.isNumber()" } },
+        "last": {
+          "hand": { ".validate": "newData.isNumber()" },
+          "draw": { ".validate": "newData.isBoolean()" },
+          "winner": { ".validate": "newData.isNumber()" },
+          "from": { ".validate": "newData.isNumber()" },
+          "i": { ".validate": "newData.isNumber()" },
+          "how": { ".validate": "newData.isString() && newData.val().length < 8" },
+          "ids": { "$n": { ".validate": "newData.isNumber()" } },
+          "sets": { "$n": { ".validate": "newData.isString() && newData.val().length < 20" } },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "moves": {
+      "$code": {
+        ".write": "!newData.exists()",
+        "$hand": {
+          ".read": true,
+          ".write": "!newData.exists()",
+          "$seat": {
+            ".write": "!newData.exists()",
+            "m": {
+              "$step": {
+                ".write": "!data.exists() && newData.exists() && $code.matches(/^[a-z0-9]+$/) && $code.length >= 8 && $code.length <= 12 && $hand.matches(/^h[0-9]+$/) && $hand.length <= 5 && $seat.matches(/^[0-3]$/) && $step.matches(/^[0-9]+$/) && $step.length <= 4",
+                ".validate": "newData.hasChild('a')",
+                "a": { ".validate": "newData.isString() && newData.val().length === 1" },
+                "t": { ".validate": "newData.isNumber()" },
+                "k": { ".validate": "newData.isNumber()" },
+                "away": { ".validate": "newData.isNumber()" },
+                "i": {
+                  ".validate": "newData.isNumber() || newData.hasChildren()",
+                  "$n": { ".validate": "$n.matches(/^[0-3]$/) && newData.isNumber()" }
+                },
+                "$other": { ".validate": false }
+              }
+            },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+    "locks": {
+      "$code": {
+        ".write": "!newData.exists() || !data.exists() || data.child('t').val() < now - 1500",
+        ".validate": "newData.hasChildren(['h', 't'])",
+        "h": { ".validate": "newData.isString() && newData.val().length < 80" },
+        "t": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

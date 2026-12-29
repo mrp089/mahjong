@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mahjong table</title>
+<meta name="claude:search" content="A mahjong game for the phone with honey-yellow tiles on a dark embroidered cloth. Practice against three bots of different skill, or play a game with three friends who join by name and take their turns whenever they have a moment. A learning page teaches the Chinese names of all 34 tiles with recordings. House rules: open the door with a pung, no pair of 2s or 8s.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Mahjong for four: practice with bots, play with friends whenever you have a moment, and learn the Chinese tile names.">
+<meta name="theme-color" content="#131316">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mahjong">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mahjong">
+<meta property="og:description" content="Practice with bots, or play with friends whenever you have a moment.">
+<meta property="og:image" content="https://mrp089.github.io/mahjong/preview.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="labels">
+
+<!-- Start screen -->
+<main id="home" class="view">
+  <div class="top"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div>
+  <img class="hero" src="hero.svg" alt="Five mahjong tiles fanned out on a dark embroidered cloth: nine ten thousands, East, the chicken, eight circles and Red">
+  <div class="start">
+    <h1>Mahjong</h1>
+    <div id="resume"></div>
+    <button class="btn honey" id="goPractice">Practice with bots</button>
+    <a class="btn" href="#friends" id="goFriends">Play with friends</a>
+    <a class="btn" href="#learn">Learn the tile names</a>
+    <p class="links"><a href="#rules">Rules at this table</a> <button class="link" data-open="settings">Settings</button></p>
+  </div>
+</main>
+
+<!-- The table: practice and friends share it -->
+<main id="table" class="view" hidden>
+  <header class="tbar">
+    <a class="ib" id="leave" href="#home" aria-label="Leave the table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <strong id="where"></strong>
+    <span id="left"></span>
+    <button class="sw" id="labels" role="switch" aria-checked="true"><span>Labels</span><i></i></button>
+    <button class="ib" id="menu" aria-label="Table menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+  </header>
+  <section id="foes" aria-label="Other players"></section>
+  <section id="poolbox" aria-label="Thrown tiles"><div id="pool"></div></section>
+  <section id="mine" aria-label="Your sets"></section>
+  <section id="ask" aria-live="polite"></section>
+  <section id="hand" aria-label="Your tiles"></section>
+</main>
+
+<!-- Friends: find, start or join a game -->
+<main id="friends" class="view page" hidden>
+  <header class="pbar"><a class="ib" href="#home" aria-label="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Play with friends</h1></header>
+  <div id="lobby"></div>
+</main>
+
+<!-- Learn the Chinese names -->
+<main id="learn" class="view page" hidden>
+  <header class="pbar"><a class="ib" href="#home" aria-label="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Tile names</h1>
+    <button class="sw" id="quiz" role="switch" aria-checked="false"><span>Test yourself</span><i></i></button></header>
+  <div id="lesson"></div>
+</main>
+
+<!-- Rules -->
+<main id="rules" class="view page" hidden>
+  <header class="pbar"><a class="ib" href="#home" aria-label="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Rules at this table</h1></header>
+  <div class="prose">
+    <h2>The aim</h2>
+    <p>Be first to hold four sets and a pair. A set is a <b>pung</b> (three of a kind), a <b>kong</b> (four of a kind) or a <b>series</b> (three in a row in one suit). Everyone holds 13 tiles. On your turn you draw one and throw one away.</p>
+    <h2>Open the door first</h2>
+    <p>Your first face-up set must be a pung, or a kong, made with a tile someone threw. Until then you can’t take a series and you can’t win. The winning tile itself may be the pung that opens your door. A kong you drew entirely yourself stays hidden and doesn’t open it.</p>
+    <h2>Taking a thrown tile</h2>
+    <ul>
+      <li><b>Pung or kong:</b> from anyone, even out of turn.</li>
+      <li><b>Series:</b> only from the player before you, who sits on your left.</li>
+      <li><b>Win:</b> from anyone.</li>
+      <li>What you take is laid face up. If several people want the same tile, a win beats a pung, and a pung beats a series. If two people can win, the next in turn gets it.</li>
+    </ul>
+    <h2>What a winning hand needs</h2>
+    <ul>
+      <li>All three suits: circles, sticks and ten thousands.</li>
+      <li>At least one 1, 9, wind or dragon.</li>
+      <li>A pair that isn’t 2s or 8s. Pungs and series with 2s and 8s are fine.</li>
+    </ul>
+    <h2>Four tiles left</h2>
+    <p>Once you’re down to four tiles in your hand, you can’t take any more except to win.</p>
+    <p>Going for all pungs is the exception: then you may keep taking pungs down to a single tile, and your pair may be 2s or 8s.</p>
+    <h2>Kongs, dealing and running out</h2>
+    <ul>
+      <li>A kong earns you an extra tile from the back of the wall. If you add the fourth tile to a pung that’s already face up, someone waiting for that tile can take it and win.</li>
+      <li>The dealer starts, and stays dealer after winning. If the tiles run out, nobody wins and the dealer stays too. Otherwise the deal moves to the next player.</li>
+    </ul>
+  </div>
+</main>
+
+<dialog id="setup"><div class="sheet">
+  <h2>Who’s at the table?</h2>
+  <div id="seats"></div>
+  <button class="btn honey" type="button" id="deal">Deal the tiles</button>
+  <button class="btn" type="button" data-close>Cancel</button>
+</div></dialog>
+
+<dialog id="settings"><div class="sheet">
+  <h2>Settings</h2>
+  <button class="sw row" type="button" id="setLabels" role="switch"><span>Labels on your tiles<small>The number, or East, Red and so on, along the front edge</small></span><i></i></button>
+  <button class="sw row" type="button" id="setCheck" role="switch"><span>Winning checklist<small>What your hand still needs before it may win</small></span><i></i></button>
+  <button class="btn honey" type="button" data-close>Done</button>
+</div></dialog>
+
+<dialog id="more"><div class="sheet"><h2 id="moreTitle">This hand</h2><div id="moreBody"></div><button class="btn honey" type="button" id="moreClose" data-close>Back to the table</button></div></dialog>
+<dialog id="result"><div id="resultBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="engine.js"></script>
+<script src="bots.js"></script>
+<script src="names.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script src="net.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
