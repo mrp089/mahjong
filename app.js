@@ -6,6 +6,7 @@
   const PAGE = CLAUDE ? 'https://claude.ai/artifact/VGGkY924ffB8ht2qQEahcH' : location.origin + location.pathname.replace(/index\.html$/, '');     // where friends find this page
   const HOUR = 3600e3, CLAIM_WAIT = HOUR, TURN_WAIT = 6 * HOUR;    // after this, others may play for someone away
 
+  const PEOPLE = ['Martin', 'Eileen', 'Eddy', 'Peter', 'Linda'];   // who usually plays
   const FOUR = ['Martin', 'Eddy', 'Eileen', 'Peter'];              // seats 0 to 3: from seat 0, Peter sits left, Eileen across, Eddy right
 
   const $ = id => document.getElementById(id);
@@ -226,11 +227,6 @@
   function ask(g, me, o, w) {
     const p = (cls, t) => el('p', { cls }, t), b = (t, on, cls) => el('button', { cls: 'btn s ' + (cls || ''), type: 'button', on }, t);
     const words = (...x) => el('div', { cls: 'words' }, x), acts = [], row = () => el('div', { cls: 'acts' }, acts), good = a => (best === a ? ' tip' : '');
-    if (T.watch && !CLAUDE && !store.get('watch.' + T.game.code)) {   // a website knows you only by the browser you sat down with
-      for (const s of [0, 1, 2, 3]) if (!T.bots[s]) acts.push(b(T.names[s], () => iAm(s), 'honey'));
-      acts.push(b('Just watching', () => { store.set('watch.' + T.game.code, 1); render(); }));
-      return [words(p('now', 'Who are you?')), row()];
-    }
     if (g.phase === 'over') {
       acts.push(b('Result', () => showResult(), 'honey'));
       return [words(p('now', g.result.draw ? 'Nobody wins' : g.result.winner === me && !T.watch ? 'You win!' : T.names[g.result.winner] + ' wins')), row()];
@@ -351,7 +347,7 @@
   function seatNames() {                                           // you first, then right, across, left; no name twice
     const out = [myName()], own = store.get('names', {});
     for (const s of [1, 2, 3]) { const n = own[s] || FOUR[s]; out[s] = out.includes(n) ? null : n; }
-    for (const s of [1, 2, 3]) if (!out[s]) out[s] = FOUR.find(n => !out.includes(n)) || 'Player ' + (s + 1);
+    for (const s of [1, 2, 3]) if (!out[s]) out[s] = PEOPLE.find(n => !out.includes(n)) || 'Player ' + (s + 1);
     return out;
   }
   function toTable(p) { T = { mode: 'practice', g: p.g, me: 0, names: p.names || seatNames(), bots: [null, ...p.levels.slice(1)], levels: p.levels, hand: p.hand, wins: p.wins, desk: p.desk || { own: false, order: [] } }; setsSeen = ''; }
@@ -404,8 +400,18 @@
   let games = null, joined = false, trouble = '', cur = null, stopHand = null;
   const oops = e => toast(CLAUDE && e && (e.code === 'invalid_argument' || e.code === 'not_granted') ? 'This page can’t save that for you yet. You need an Editor invitation.' : e && e.code === 'refused' ? 'The database refused that. Its rules may need another look.' : 'That didn’t save. Check your connection and try again.');
   const nameOf = (g, s) => (g.seats[s] ? g.seats[s].n + (g.seats[s].b ? ' (bot)' : '') : 'Free seat');
-  // every free chair is kept for one of the four, unless someone else already goes by that name
-  const chairName = (g, s) => ([0, 1, 2, 3].some(x => g.seats[x] && g.seats[x].n.toLowerCase() === FOUR[s].toLowerCase()) ? '' : FOUR[s]);
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase(), ALL = [0, 1, 2, 3];
+  const real = g => ALL.filter(s => g.seats[s] && !g.seats[s].b);                                    // chairs with a person on them
+  // the chair for a name: a bot's by that name, the usual one, or whichever is to be had
+  function chairFor(g, n) {
+    const can = ALL.filter(s => !g.seats[s] || g.seats[s].b), pick = [can.find(s => g.seats[s] && same(g.seats[s].n, n)), can.find(s => same(FOUR[s], n)), can.at(-1)];
+    return pick.find(s => s != null) ?? -1;
+  }
+  // bots borrow the names of people who aren't here
+  function botName(seats, s) {
+    const off = PEOPLE.filter(n => !ALL.some(x => seats[x] && same(seats[x].n, n)));
+    return off.find(n => n === FOUR[s]) || off.find(n => !FOUR.some((f, x) => f === n && !seats[x])) || off[0] || 'Player ' + (s + 1);
+  }
   const party = (g, me) => list([0, 1, 2, 3].filter(s => s !== me && g.seats[s]).map(s => nameOf(g, s)));
   const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
 
@@ -417,9 +423,6 @@
     setTimeout(() => { if (!games) { trouble = 'slow'; drawLobby(); } }, 10000);
   }
 
-  function nameField(id) {
-    return el('label', { cls: 'field', for: id }, 'Another name', el('input', { id, maxlength: 16, autocomplete: 'nickname', enterkeyhint: 'go' }));
-  }
   function needName(id) { const n = Net.clean($(id).value); if (!n) { $(id).focus(); toast('Type your name first'); } return n; }
 
   // Put new content in, but leave a field someone is typing in exactly where it is.
@@ -440,11 +443,11 @@
     if (code && !g) return fill(box, [note(p('That game isn’t here. It may have been removed.'), el('a', { cls: 'btn', href: '#friends' }, 'See all games'))]);
     const look = Net.mayWrite === false ? [note(p('You can look at games here, but not play yet. Ask the person who shared this page to invite you as an Editor.'))] : [];
     if (g) return fill(box, look.concat(room(g)));
-    const mine = games.filter(x => Net.seatOf(x) >= 0), open = games.filter(x => x.state === 'open' && Net.seatOf(x) < 0);
+    const mine = games.filter(x => Net.seatOf(x) >= 0), open = games.filter(x => Net.seatOf(x) < 0 && real(x).length < 4);
     const row = x => {
       const me = Net.seatOf(x), n = [0, 1, 2, 3].filter(s => x.seats[s]).length, turn = x.state === 'playing' && me >= 0 && x.wait && x.wait[me];
       const on = list([0, 1, 2, 3].filter(s => x.wait && x.wait[s]).map(s => nameOf(x, s))) || 'the next hand';
-      return el('a', { cls: 'game', href: '#g-' + x.code }, el('strong', null, party(x, me) ? 'With ' + party(x, me) : me < 0 ? 'Empty table' : 'New game'), el('span', null, x.state === 'open' ? `${n} of 4 seats taken` : turn ? 'Last move ' + ago(x.t) : `Waiting for ${on}, ${ago(x.t)}`), el('em', { cls: turn ? 'me' : '' }, x.state === 'open' ? (me < 0 ? 'Join' : 'Open') : turn ? 'Your turn' : 'Look'));
+      return el('a', { cls: 'game', href: '#g-' + x.code }, el('strong', null, party(x, me) ? 'With ' + party(x, me) : me < 0 ? 'Empty table' : 'New game'), el('span', null, me < 0 && x.state === 'playing' ? 'Started, with room for you' : x.state === 'open' ? `${n} of 4 seats taken` : turn ? 'Last move ' + ago(x.t) : `Waiting for ${on}, ${ago(x.t)}`), el('em', { cls: turn ? 'me' : '' }, me < 0 ? 'Join' : x.state === 'open' ? 'Open' : turn ? 'Your turn' : 'Look'));
     };
     fill(box, look.concat([
       mine.length ? el('section', null, el('h2', null, 'Your games'), mine.map(row)) : null,
@@ -464,19 +467,32 @@
   // while something is being saved, its button can't be pressed again
   const once = job => async e => { const t = e.currentTarget; t.disabled = true; try { await job(); } catch (x) { oops(x); } t.disabled = false; };
 
+  // Anyone without a chair is asked for a name, before the game starts and also later, while a bot can still make room.
+  const asks = g => Net.seatOf(g) < 0 && Net.mayWrite !== false && !store.get('watch.' + g.code) && (!CLAUDE || real(g).length < 4);
+  let typing = false;
+  function whoAreYou(g) {
+    const small = t => el('small', null, t), here = real(g), on = g.state === 'playing', room = here.length < 4, own = ALL.some(s => g.seats[s] && g.seats[s].u === Net.uid), names = PEOPLE.concat(here.map(s => g.seats[s].n).filter(n => !PEOPLE.some(p => same(p, n))));
+    const sit = async n => { if (!await Net.join(g.code, n, chairFor)) return toast('Someone was faster. Try another name.'); store.set('name', n); store.set('seen.' + g.code, g.hand - 1); typing = false; openGame(); };
+    const typed = async () => { const n = needName('joinName'); if (!n) return; const s = here.find(x => same(g.seats[x].n, n)); if (s != null) return toast(g.seats[s].n + ' is already here. Tap that name if it’s you.'); await sit(n); };
+    return [
+      el('h2', null, 'Who are you?'),
+      on ? el('p', null, own ? 'Pick the right name. You keep your seat and your tiles.' : room ? 'The game has started, but you can still join. A bot makes room and leaves you its tiles.' : 'All four seats are taken.') : null,
+      el('div', { cls: 'chairs' }, names.map(n => {
+        const s = here.find(x => same(g.seats[x].n, n));
+        if (s != null) return CLAUDE ? el('div', { cls: 'chair' }, g.seats[s].n, small('Here')) : el('button', { cls: 'chair here', type: 'button', on: () => { Net.claimSeat(g.code, s); openGame(); } }, g.seats[s].n, small('Here. Is this you?'));
+        return room || own ? el('button', { cls: 'chair', type: 'button', on: once(() => sit(n)) }, n, small('Tap to sit down')) : null;
+      }), room || own ? el('button', { cls: 'chair', type: 'button', id: 'otherName', on: () => { typing = true; drawLobby(); $('joinName').focus(); } }, 'Another name', small('Tap to type it')) : null),
+      ...(typing && (room || own) ? [el('label', { cls: 'field', for: 'joinName' }, 'Your name', el('input', { id: 'joinName', maxlength: 16, autocomplete: 'nickname', enterkeyhint: 'go' })), el('button', { cls: 'btn honey', type: 'button', id: 'joinOther', on: once(typed) }, 'Sit down')] : []),
+      on ? el('button', { cls: 'link', type: 'button', id: 'watch', on: () => { store.set('watch.' + g.code, 1); openGame(); } }, 'Just watch') : null].filter(Boolean);
+  }
+
   // the waiting room, before all four seats are taken
   function room(g) {
-    const me = Net.seatOf(g), out = [], small = t => el('small', null, t), order = [3, 2, 1, 0];
-    const sit = async (s, n) => { if (!await Net.sit(g.code, s, n)) return toast('Someone just took that seat'); store.set('name', n); };
-    if (me < 0) out.push(el('h2', null, 'Who are you?'));
-    out.push(el('div', { cls: 'chairs' }, order.map(s => {
-      const n = chairName(g, s);
-      if (g.seats[s] && me < 0 && !CLAUDE) return el('button', { cls: 'chair', type: 'button', on: () => { Net.claimSeat(g.code, s); drawLobby(); } }, g.seats[s].n, small('Here. Is this you?'));
-      if (g.seats[s]) return el('div', { cls: 'chair' }, g.seats[s].n, small(s === me ? 'You' : 'Here'));
-      return me >= 0 || !n ? el('div', { cls: 'chair free' }, n || 'Free seat', small('Not here yet')) : el('button', { cls: 'chair', type: 'button', on: once(() => sit(s, n)) }, n, small('Tap to sit down'));
-    })));
-    if (me < 0) out.push(nameField('joinName'), el('button', { cls: 'btn', type: 'button', id: 'joinOther', on: once(async () => { const n = needName('joinName'), s = order.find(x => !g.seats[x]); if (n) await sit(s, n); }) }, 'Sit down with this name'));
-    if (me < 0) return out;
+    const me = Net.seatOf(g), out = [], small = t => el('small', null, t);
+    if (me < 0) return whoAreYou(g);
+    const here = real(g), free = 4 - here.length;
+    out.push(el('h2', null, `Waiting for ${['', 'one', 'two', 'three'][free]} more`));
+    out.push(el('div', { cls: 'chairs' }, here.map(s => el('div', { cls: 'chair' }, g.seats[s].n, small(s === me ? 'You' : 'Here'))), Array.from({ length: free }, () => el('div', { cls: 'chair free' }, 'Free seat'))));
     const invite = () => send(`Join our mahjong game: `, g.code, 'Link copied'), link = el('button', { cls: 'btn honey', type: 'button', on: invite }, canShare ? 'Send the link' : 'Copy the link');
     if (CLAUDE) {
       const share = document.createElement('claude-share'); share.hidden = true;      // opens Claude's own sharing sheet
@@ -487,13 +503,17 @@
           el('li', null, el('p', null, el('b', null, 'Send them this game. '), 'They open the link and tap their name.'), link))));
     } else out.push(el('section', null, el('h2', null, 'Bring your friends'), el('p', null, 'Send them this game. They open the link and tap their name, no account needed.'), link, el('small', null, 'Game code: ' + g.code)));
     out.push(
-      el('section', null, el('h2', null, 'Not enough people?'), el('p', null, 'Bots can take the free seats.'), el('div', { cls: 'acts start-with' }, Object.keys(LV).map(l => el('button', { cls: 'btn s', type: 'button', on: once(() => Net.begin(g.code, l, chairName)) }, SKILL(l) + ' bots')))),
+      el('section', null, el('h2', null, 'Don’t want to wait?'), el('p', null, 'Bots can play until the others are here. They make room for anyone who opens the link later.'), el('button', { cls: 'btn', type: 'button', id: 'startBots', on: () => startWithBots(g, free) }, 'Start with bots')),
       el('div', { cls: 'links' }, el('button', { cls: 'link', type: 'button', id: 'stand', on: once(async () => { await Net.stand(g); drawLobby(); }) }, `Not ${g.seats[me].n}?`), el('button', { cls: 'link', type: 'button', on: () => dropGame(g) }, 'Remove this game')));
     return out;
   }
   function sheet(title, close, ...body) {
     $('moreTitle').textContent = title; $('moreClose').textContent = close; $('moreBody').replaceChildren(...body);
     if (!$('more').open) $('more').showModal();
+  }
+  function startWithBots(g, free) {
+    sheet('Start with bots?', 'Keep waiting', el('p', null, `The game starts now, with ${free === 1 ? 'a bot in the free seat' : 'bots in the ' + ['', '', 'two', 'three'][free] + ' free seats'}. How good should ${free === 1 ? 'it' : 'they'} be?`),
+      el('div', { cls: 'acts start-with', style: 'margin-top:14px' }, Object.keys(LV).map(l => el('button', { cls: 'btn s', type: 'button', on: once(async () => { await Net.begin(g.code, l, botName); $('more').close(); }) }, SKILL(l)))));
   }
   function dropGame(g) {
     sheet('Remove this game?', 'Keep the game', el('p', null, 'It disappears for everyone and can’t be brought back.'),
@@ -504,15 +524,18 @@
   function openGame() {
     if (view !== 'game' || !games) return;
     const g = games.find(x => x.code === gameCode);
-    if (!g || g.state !== 'playing') { leaveHand(); $('friends').hidden = false; $('table').hidden = true; return drawLobby(); }
+    if (!g || g.state !== 'playing' || asks(g)) { leaveHand(); clearTable(); $('friends').hidden = false; $('table').hidden = true; return drawLobby(); }
     $('friends').hidden = true; $('table').hidden = false;
     if (cur && cur.game.code === g.code && cur.game.hand === g.hand) { cur.game = g; if (cur.h) follow(); return; }
+    if (!cur || cur.game.code !== g.code) clearTable();              // the next hand of the same game may take over smoothly
     leaveHand();
     const kept = store.get('desk.' + g.code), here = cur = { game: g, moves: {}, mine: {}, h: null, sure: false, desk: kept && kept.hand === g.hand ? kept : { own: false, order: [] } }; lastSeen = null; setsSeen = ''; pick = tip = best = null; advice = '';
     const last = g.last, seen = store.get('seen.' + g.code, -1);
     if (last && last.hand === g.hand - 1 && seen < last.hand) lastHand(g, last);
     stopHand = Net.watchHand(g.code, g.hand, (m, cached) => { if (cur === here) { cur.moves = m; cur.sure = !cached; follow(); } }, () => toast('Lost the connection to this game'));
   }
+  // nobody else's tiles may stay in sight while the next table loads
+  function clearTable() { for (const id of ['foes', 'pool', 'mine', 'ask', 'hand']) $(id).replaceChildren(); $('where').textContent = $('left').textContent = ''; }
   function leaveHand() { if (stopHand) stopHand(); stopHand = null; cur = null; clearTimeout(tidyT); if (T && T.mode === 'friends') T = null; }
   function lastHand(g, last) {                                     // you were away when the last hand ended
     store.set('seen.' + g.code, last.hand);
@@ -607,8 +630,10 @@
     if (T.mode === 'practice') acts.push(el('button', { cls: 'btn s', type: 'button', on: () => { $('more').close(); chooseBots(); } }, 'New game'));
     else {
       acts.push(el('button', { cls: 'btn s', type: 'button', on: () => send('Our mahjong game: ', T.game.code, 'Link copied') }, canShare ? 'Send the link' : 'Copy the link'));
-      if (T.watch) for (let s = 0; s < 4; s++) if (!T.bots[s]) acts.push(el('button', { cls: 'btn s', type: 'button', on: () => { $('more').close(); iAm(s); } }, 'I’m ' + T.names[s]));
-      if (!T.watch && !(CLAUDE && T.game.seats[T.me].u === Net.uid)) acts.push(el('button', { cls: 'btn s', type: 'button', on: () => { $('more').close(); store.set('watch.' + T.game.code, 0); Net.stand(T.game).then(follow); } }, 'I’m not ' + T.names[T.me]));
+      const ask = () => { $('more').close(); store.set('watch.' + T.game.code, 0); openGame(); };     // back to "Who are you?"
+      if (T.watch && CLAUDE) for (const s of ALL) if (!T.bots[s]) acts.push(el('button', { cls: 'btn s', type: 'button', on: () => { $('more').close(); iAm(s); } }, 'I’m ' + T.names[s]));
+      if (T.watch && (!CLAUDE || T.bots.some(Boolean)) && Net.mayWrite !== false) acts.push(el('button', { cls: 'btn s', type: 'button', on: ask }, 'I’m playing too'));
+      if (!T.watch && !(CLAUDE && T.game.seats[T.me].u === Net.uid)) acts.push(el('button', { cls: 'btn s', type: 'button', on: () => Net.stand(T.game).then(ask) }, 'I’m not ' + T.names[T.me]));
       if (!T.watch) acts.push(el('button', { cls: 'btn s', type: 'button', on: () => dropGame(T.game) }, 'Remove game'));
     }
     body.push(el('div', { cls: 'acts', style: 'margin-top:14px' }, acts));
@@ -662,7 +687,7 @@
   function show(v) {
     view = v;
     clearTimeout(clock);
-    if (v !== 'game') leaveHand();
+    if (v !== 'game') { leaveHand(); clearTable(); }
     if (v === 'practice') {
       if (!T || T.mode !== 'practice') { const p = store.get('practice'); if (!p || p.v !== 1) { location.replace('#home'); return; } toTable(p); lastSeen = p.g.pool.at(-1); }
     } else if (T && T.mode === 'practice') T = null;
@@ -676,6 +701,7 @@
   }
   let from = '';
   function route() {
+    typing = false;
     const h = location.hash.slice(1), m = /^g-([a-z0-9]{4,12})$/.exec(h);
     for (const d of document.querySelectorAll('dialog[open]')) d.close();
     // "back" from the rules returns to wherever you were

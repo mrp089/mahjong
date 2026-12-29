@@ -56,7 +56,9 @@
 
   function watchGames(next, fail) {
     return db.collection('games').onSnapshot(q => {
-      next(q.docs.map(d => Object.assign({ code: d.id, seats: {} }, d.data())).filter(g => g.v === 1), q.metadata.fromCache);
+      const all = q.docs.map(d => Object.assign({ code: d.id, seats: {} }, d.data())).filter(g => g.v === 1);
+      for (const g of all) if (g.state === 'playing') for (let s = 0; s < 4; s++) if (!g.seats[s]) g.seats[s] = { n: 'Player ' + (s + 1), b: 'rooster' };
+      next(all, q.metadata.fromCache);
     }, fail);
   }
 
@@ -79,17 +81,21 @@
       }
       try {
         const s = await d.get(), change = s.exists && job(Object.assign({ seats: {} }, s.data()));
-        if (change) await d.update(Object.assign({ t: Date.now() }, change));
+        for (const c of change ? [].concat(change) : []) await d.update(Object.assign({ t: Date.now() }, c));
         return !!change;
       } catch (e) { if (e && e.code === 'refused') return false; throw e; }                        // someone was a moment faster
       finally { if (got.letGo) got.letGo(); }
     });
   }
-  async function sit(code, seat, name) {
-    const ok = await locked(code, g => {
-      if (g.state !== 'open' || g.seats[seat] || [0, 1, 2, 3].some(s => g.seats[s] && g.seats[s].u === uid)) return null;
-      const full = [0, 1, 2, 3].every(s => s === seat || g.seats[s]);
-      return Object.assign({ seats: { [seat]: { n: clean(name), u: uid } } }, full ? opening(g) : {});
+  // Sit down: on a free chair or, once the game is running, on a bot's, which leaves you its tiles. If you have a
+  // chair already, only the name on it changes. A chair with somebody on it can't be rewritten, only emptied first.
+  async function join(code, name, chairFor) {
+    const n = clean(name), ok = await locked(code, g => {
+      const own = [0, 1, 2, 3].find(s => g.seats[s] && g.seats[s].u === uid), at = own == null ? chairFor(g, n) : own;
+      if (at < 0 || [0, 1, 2, 3].some(s => s !== own && g.seats[s] && !g.seats[s].b && g.seats[s].n.toLowerCase() === n.toLowerCase())) return null;
+      const full = g.state === 'open' && [0, 1, 2, 3].every(s => s === at || g.seats[s]);
+      const down = Object.assign({ seats: { [at]: { n, u: uid } } }, full ? opening(g) : {});
+      return g.seats[at] ? [{ seats: { [at]: null } }, down] : down;
     });
     if (ok) drop('mj.seat.' + code);                              // from here on you are known by the seat itself
     return ok;
@@ -104,11 +110,11 @@
     const dealer = Math.floor(root.MJ.rng(g.seed + '/first')() * 4);
     return { state: 'playing', hand: 0, dealer, wait: { 0: 0, 1: 0, 2: 0, 3: 0, [dealer]: 1 } };
   }
-  // bots take the chairs nobody wants
+  // bots keep the chairs of those who aren't here yet
   const begin = (code, level, nameFor) => locked(code, g => {
     if (g.state !== 'open') return null;
-    const seats = {};
-    for (let s = 0; s < 4; s++) if (!g.seats[s]) seats[s] = { n: nameFor(g, s) || 'Player ' + (s + 1), b: level };
+    const seats = {}, all = Object.assign({}, g.seats);
+    for (let s = 0; s < 4; s++) if (!all[s]) all[s] = seats[s] = { n: nameFor(all, s), b: level };
     return Object.assign({ seats }, opening(g));
   });
 
@@ -179,7 +185,7 @@
   }
 
   root.Net = {
-    start, watchGames, watchHand, readHand, create, sit, stand, begin, move, replay, mark, isMarked, nextHand, remove, seatOf, clean,
+    start, watchGames, watchHand, readHand, create, join, stand, begin, move, replay, mark, isMarked, nextHand, remove, seatOf, clean,
     claimSeat,
     know: code => host && host.know && host.know(code), looking: code => !!(host && host.looking && host.looking(code)),
     get uid() { return uid; }, get mayWrite() { return may; }, get on() { return !!db; }

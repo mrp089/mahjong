@@ -12,7 +12,7 @@ On a phone, open the page and add it to the home screen to use it like an app.
 2. **Send the link** passes the game on.
 3. The others open the link and tap their name. Nobody needs an account.
 
-The game waits for everyone, so each person plays whenever they have a moment. Bots can take empty seats.
+The game waits for everyone, so each person plays whenever they have a moment. Bots can play for people who aren't there yet, and make room for anyone who opens the link later.
 
 The page knows people by the browser they sat down with. In another browser, or in the app on the home screen, open the same link or enter the game code, and the table asks who you are.
 

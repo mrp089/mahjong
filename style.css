@@ -151,6 +151,8 @@ small{font-size:15px;color:var(--soft)}
 .steps{padding-inline-start:22px;display:grid;gap:16px}.steps li::marker{font-weight:700;color:var(--honey2)}.steps .btn{margin-top:10px;width:100%}
 .start-with{justify-content:flex-start}
 button.chair{background:none;border:2px dashed #6a6a75;color:var(--honey2)}
+button.chair.here{background:var(--panel);border:2px solid transparent;color:inherit}
+button.chair:disabled{opacity:.55}
 .note{background:var(--panel);border-radius:14px;padding:13px 15px;display:grid;gap:10px}
 
 /* learn */
