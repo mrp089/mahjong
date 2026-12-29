@@ -33,11 +33,12 @@
   function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, 2600); }
 
   /* ---------- settings ---------- */
-  const set = Object.assign({ labels: true, check: true }, store.get('settings', {}));
+  const set = Object.assign({ labels: true, check: true, voice: true }, store.get('settings', {}));
   function applySettings() {
     document.body.classList.toggle('labels', set.labels);
     for (const id of ['labels', 'setLabels']) $(id).setAttribute('aria-checked', set.labels);
     $('setCheck').setAttribute('aria-checked', set.check);
+    if ($('setVoice')) $('setVoice').setAttribute('aria-checked', set.voice);
     store.set('settings', set);
     if (T) render();
   }
@@ -268,10 +269,16 @@
     return [words(people.length ? p('now', 'Waiting for ' + list(people.map(s => T.names[s]))) : null, needs(g, me)), row()];
   }
 
-  function tap(i) { tip = best = null; advice = ''; if (pick === i) return play({ a: 'd', i }); pick = i; render(); }
-  function sayName(k) { const n = NAMES.of(k); toast(`${n.h} ${n.p}: ${MJ.name(k)}`); }
+  function tap(i) { tip = best = null; advice = ''; if (pick === i) return play({ a: 'd', i }); pick = i; hear(i >> 2); render(); }
+  function sayName(k) { const n = NAMES.of(k); toast(`${n.h} ${n.p}: ${MJ.name(k)}`); hear(k); }
+  function hear(k) {                                               // in practice a tapped tile says its name
+    if (!T || T.mode !== 'practice' || !set.voice) return;
+    if (lit) { lit.classList.remove('on'); lit = null; }
+    const c = NAMES.of(k).clip; sound.src = voice[c] || 'audio/' + c + '.mp3'; sound.play().catch(() => { /* the name is on the screen too */ });
+  }
   // any face-up tile tells you its name
   $('table').addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.k; if (k != null) sayName(+k); });
+  $('resultBody').addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.k; if (k != null) hear(+k); });
   function hint() {                                                // what the strongest bot would do, shown on the tile or button itself
     const v = MJ.view(T.g, T.me), m = BOTS.decide(v, 'dragon', MJ.rng(v.seed + v.step));
     if (m.a === 'd') { tip = m.i; advice = 'Throw ' + MJ.name(m.i >> 2); }
@@ -611,7 +618,7 @@
   /* ---------- learning the names ---------- */
   const sound = new Audio(), voice = {}; let lit = null;
   async function keepVoices(clips) {                               // fetched while you read, then kept like the tiles
-    const todo = [...new Set(clips)], next = async () => { for (let c; (c = todo.shift());) voice[c] = await kept('audio/' + c + '.mp3'); };
+    const todo = [...new Set(clips)].filter(c => !voice[c]), next = async () => { for (let c; (c = todo.shift());) voice[c] = await kept('audio/' + c + '.mp3'); };
     await Promise.all([next(), next(), next(), next()]);
   }
   sound.addEventListener('ended', () => { if (lit) lit.classList.remove('on'); });
@@ -630,14 +637,14 @@
     const suit = (n, lead) => { const s = N.SUITS[n]; return el('section', null, head(s.title, say(s, ...small(s)), s.also ? el('small', null, 'also') : null, s.also ? say(s.also, ...small(s.also)) : null), el('p', null, lead), el('div', { cls: 'cards' }, Array.from({ length: 9 }, (_, i) => { const k = n * 9 + i, o = N.of(k); return card(k, k === 9 ? o : { h: o.h, p: o.p, s: o.s, clip: o.clip }); }))); };
     $('lesson').replaceChildren(
       el('section', null, el('p', null, 'Tap anything to hear it. Mandarin has four tones, and the mark over the vowel shows which one:'), el('div', { cls: 'tones' }, N.TONES.map(t => say(t, el('b', null, t.p), el('span', null, t.en))))),
-      el('section', null, head('Numbers'), el('p', null, 'Learn these nine and you can name 27 tiles. Say the number, then the suit.'), el('div', { cls: 'cards' }, N.NUMBERS.slice(1).map((o, i) => card(null, Object.assign({ clip: 'n' + (i + 1), en: String(i + 1) }, o), 'num')))),
+      el('section', null, head('Numbers'), el('p', null, 'Learn these nine and you can name the circles, sticks and ten thousands. At a table, people often add the suit: 3 sticks is sān tiáo.'), el('div', { cls: 'cards' }, N.NUMBERS.slice(1).map((o, i) => card(null, Object.assign({ clip: 'n' + (i + 1), en: String(i + 1) }, o), 'num')))),
       suit(2, 'The red symbol under each number is 萬, ten thousand. Mainland China now writes it 万. The five on these tiles is 伍, the formal way to write 五.'),
       suit(0, 'Bǐng means a flat round cake.'),
-      suit(1, 'Tiáo means a strip. The first one is a bird, so many people call it yāo jī, the little chicken. Its regular name is yī tiáo.'),
-      el('section', null, head('Winds'), el('div', { cls: 'cards two' }, [27, 28, 29, 30].map(k => card(k, N.of(k))))),
-      el('section', null, head('Dragons'), el('p', null, 'Nobody says “dragon” in Chinese. Each has its own name.'), el('div', { cls: 'cards' }, [31, 32, 33].map(k => card(k, N.of(k))))),
+      suit(1, 'Tiáo means a strip. The first one is a bird, so it goes by jī, chicken. It still counts as a one.'),
+      el('section', null, head('Winds'), el('p', null, 'Each goes by the character on it. Mainland China now writes 東 as 东.'), el('div', { cls: 'cards two' }, [27, 28, 29, 30].map(k => card(k, N.of(k))))),
+      el('section', null, head('Dragons'), el('p', null, 'Nobody says “dragon” in Chinese. Two go by the character on them, and the blank one is white. Mainland China now writes 發 as 发.'), el('div', { cls: 'cards' }, [31, 32, 33].map(k => card(k, N.of(k))))),
       el('section', null, head('What people call out'), el('div', { cls: 'calls' }, N.CALLS.map(o => say(o, el('span', { cls: 'han', lang: 'zh' }, o.h), el('span', null, el('b', { cls: 'p' }, o.p), ' (' + o.s + ')', el('br'), el('small', null, o.en)))))),
-      el('section', { cls: 'note' }, el('p', null, 'Tones often shift when words follow each other, and you’ll hear it in the recordings. One becomes yí wàn, yì bǐng and yì tiáo. Five and nine rise before bǐng: wú bǐng, jiú bǐng.'), el('small', null, 'Recordings: ', el('a', { href: 'https://github.com/hugolpz/audio-cmn/' }, 'Audio-CMN'), ' (CC BY-SA 4.0, 2015), Chen Wang, Hugo Pierre Lopez. Trimmed and joined for this page, under the same license.')));
+      el('section', { cls: 'note' }, el('small', null, 'Recordings: ', el('a', { href: 'https://github.com/hugolpz/audio-cmn/' }, 'Audio-CMN'), ' (CC BY-SA 4.0, 2015), Chen Wang, Hugo Pierre Lopez. Trimmed and joined for this page, under the same license.')));
     keepVoices(clips);
   }
   $('quiz').addEventListener('click', () => { const on = $('quiz').getAttribute('aria-checked') !== 'true'; $('quiz').setAttribute('aria-checked', on); $('lesson').classList.toggle('quiz', on); for (const c of $('lesson').querySelectorAll('.seen')) c.classList.remove('seen'); });
@@ -664,7 +671,7 @@
     if (v !== 'practice' && v !== 'game') scrollTo(0, 0);
     if (v === 'home') drawResume();
     if (v === 'learn') drawLesson();
-    if (v === 'practice') drive();
+    if (v === 'practice') { drive(); keepVoices(Array.from({ length: 34 }, (_, k) => NAMES.of(k).clip)); }
     if (v === 'friends' || v === 'game') { connect(); drawLobby(); if (v === 'game') openGame(); }
   }
   let from = '';
@@ -687,6 +694,7 @@
   $('labels').addEventListener('click', flip('labels'));
   $('setLabels').addEventListener('click', flip('labels'));
   $('setCheck').addEventListener('click', flip('check'));
+  if ($('setVoice')) $('setVoice').addEventListener('click', flip('voice'));
   $('menu').addEventListener('click', tableMenu);
   for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => $(b.dataset.open).showModal());
   addEventListener('hashchange', route);

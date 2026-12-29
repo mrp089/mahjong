@@ -1,5 +1,6 @@
-/* Chinese names of the tiles: h = characters, p = pinyin, s = roughly how it sounds to an English ear,
- * en = what it means, clip = recording in audio/. Circles, sticks and ten thousands are number + suit. */
+/* Chinese names of the tiles, one character each: h = the character, written as on the tile, p = pinyin,
+ * s = roughly how it sounds to an English ear, en = what it means, clip = recording in audio/.
+ * Circles, sticks and ten thousands are called by their number, except the first stick, the chicken. */
 (function (root) {
   'use strict';
   const NUMBERS = [null,
@@ -13,13 +14,13 @@
     { key: 'm', h: '万', p: 'wàn', s: 'wahn', en: 'ten thousand', title: 'Ten thousands', clip: 'wan' }];
 
   const HONOURS = [
-    { h: '东风', p: 'dōng fēng', s: 'doong fung', en: 'east wind', clip: 'we' },
-    { h: '南风', p: 'nán fēng', s: 'nahn fung', en: 'south wind', clip: 'ws' },
-    { h: '西风', p: 'xī fēng', s: 'shee fung', en: 'west wind', clip: 'ww' },
-    { h: '北风', p: 'běi fēng', s: 'bay fung', en: 'north wind', clip: 'wn' },
-    { h: '红中', p: 'hóng zhōng', s: 'hoong joong', en: 'red middle', clip: 'dr' },
-    { h: '发财', p: 'fā cái', s: 'fah tsigh', en: 'strike it rich', clip: 'dg' },
-    { h: '白板', p: 'bái bǎn', s: 'bye bahn', en: 'white board', clip: 'dw' }];
+    { h: '東', p: 'dōng', s: 'doong', en: 'east', clip: 'dong' },
+    { h: '南', p: 'nán', s: 'nahn', en: 'south', clip: 'nan' },
+    { h: '西', p: 'xī', s: 'shee', en: 'west', clip: 'xi' },
+    { h: '北', p: 'běi', s: 'bay', en: 'north', clip: 'bei' },
+    { h: '中', p: 'zhōng', s: 'joong', en: 'middle', clip: 'zhong' },
+    { h: '發', p: 'fā', s: 'fah', en: 'get rich', clip: 'fa' },
+    { h: '白', p: 'bái', s: 'bye', en: 'white', clip: 'bai' }];
 
   const CALLS = [
     { h: '碰', p: 'pèng', s: 'pung', en: 'Pung: I take it for three of a kind', clip: 'peng' },
@@ -36,9 +37,9 @@
   // the name of tile kind k (see engine.js for the numbering)
   function of(k) {
     if (k >= 27) return HONOURS[k - 27];
-    const suit = SUITS[(k / 9) | 0], n = (k % 9) + 1, num = NUMBERS[n];
-    if (k === 9) return { h: '幺鸡', p: 'yāo jī', s: 'yow jee', en: 'little chicken', clip: 's1', also: { h: '一条', p: 'yī tiáo', clip: 'yitiao' } };
-    return { h: num.h + suit.h, p: num.p + ' ' + suit.p, s: num.s + ' ' + suit.s, en: n + ' ' + ['circles', 'sticks', 'ten thousands'][(k / 9) | 0].replace(n === 1 ? /s$/ : /$^/, ''), clip: suit.key + n };
+    if (k === 9) return { h: '鸡', p: 'jī', s: 'jee', en: 'chicken', clip: 'ji' };
+    const n = (k % 9) + 1;
+    return Object.assign({ en: String(n), clip: 'n' + n }, NUMBERS[n]);
   }
   root.NAMES = { NUMBERS, SUITS, HONOURS, CALLS, TONES, of };
   if (typeof module === 'object' && module.exports) module.exports = root.NAMES;
