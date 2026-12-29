@@ -165,7 +165,11 @@ button.chair:disabled{opacity:.55}
 .say svg,.card svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .han{font-family:var(--han);font-weight:600}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.cards.two{grid-template-columns:repeat(2,1fr)}@media(min-width:480px){.cards.two{grid-template-columns:repeat(4,1fr)}}
+.compass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:center;max-width:440px}
+.compass .card:nth-child(1){grid-area:2/3}.compass .card:nth-child(3){grid-area:2/1}
+.compass .card:nth-child(2n){grid-area:1/1/2/-1;justify-self:center;display:grid;grid-template-columns:auto auto;column-gap:16px;padding-inline:14px 20px;text-align:start}.compass .card:nth-child(2){grid-row:3}
+.compass .card:nth-child(2n) .t{grid-row:1/5;margin:0}
+.compass>svg{grid-area:2/2;width:72%;margin:auto;fill:#45454e}
 .card{display:flex;flex-direction:column;align-items:center;gap:1px;padding:11px 6px 11px;border-radius:14px;background:var(--panel);border:2px solid transparent;text-align:center;line-height:1.2;position:relative}
 .card .t{width:62px;margin-bottom:7px}
 .card .han{font-size:23px;line-height:1.25}
@@ -176,6 +180,7 @@ button.chair:disabled{opacity:.55}
 .quiz .card:not(.seen) .w{visibility:hidden}
 .quiz .card:not(.seen)::after{content:"Tap to check";position:absolute;inset:auto 0 34px;color:var(--soft);font-size:15px}
 .quiz .card.num:not(.seen) .han{visibility:visible}
+.quiz .compass .card:nth-child(2n):not(.seen)::after{inset:0 4px 0 80px;display:grid;place-content:center;text-align:center;line-height:1.15}
 .tones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .tones .say{justify-content:flex-start;text-align:start;font-weight:500;line-height:1.15;font-size:16px}
 .tones .say b{font-size:20px;color:var(--honey2)}

@@ -23,6 +23,7 @@
     return n;
   };
   const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
+  const ROSE = 'M12 1l2.3 8.7L23 12l-8.7 2.3L12 23l-2.3-8.7L1 12l8.7-2.3z';                     // between the four winds
   const TICK = 'M4 13l5 5L20 6', DASH = 'M5 12h14', EAR = 'M4 9.5v5h3.5L12 19V5L7.5 9.5H4zM16 9a4 4 0 010 6M18.6 6.2a8 8 0 010 11.6';
   const store = {
     get(k, d) { try { const v = localStorage.getItem('mj.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -667,7 +668,7 @@
       suit(2, 'The red symbol under each number is 萬, ten thousand. Mainland China now writes it 万. The five on these tiles is 伍, the formal way to write 五.'),
       suit(0, 'Bǐng means a flat round cake.'),
       suit(1, 'Tiáo means a strip. The first one is a bird, so it goes by jī, chicken. It still counts as a one.'),
-      el('section', null, head('Winds'), el('p', null, 'Each goes by the character on it. Mainland China now writes 東 as 东.'), el('div', { cls: 'cards two' }, [27, 28, 29, 30].map(k => card(k, N.of(k))))),
+      el('section', null, head('Winds'), el('p', null, 'Laid out like a compass. In Chinese, people name them clockwise from the east: dōng, nán, xī, běi.'), el('div', { cls: 'compass' }, [27, 28, 29, 30].map(k => card(k, N.of(k))), svg(ROSE)), el('small', null, 'Mainland China now writes 東 as 东.')),
       el('section', null, head('Dragons'), el('p', null, 'Nobody says “dragon” in Chinese. Two go by the character on them, and the blank one is white. Mainland China now writes 發 as 发.'), el('div', { cls: 'cards' }, [31, 32, 33].map(k => card(k, N.of(k))))),
       el('section', null, head('What people call out'), el('div', { cls: 'calls' }, N.CALLS.map(o => say(o, el('span', { cls: 'han', lang: 'zh' }, o.h), el('span', null, el('b', { cls: 'p' }, o.p), ' (' + o.s + ')', el('br'), el('small', null, o.en)))))),
       el('section', { cls: 'note' }, el('small', null, 'Recordings: ', el('a', { href: 'https://github.com/hugolpz/audio-cmn/' }, 'Audio-CMN'), ' (CC BY-SA 4.0, 2015), Chen Wang, Hugo Pierre Lopez. Trimmed and joined for this page, under the same license.')));
