@@ -395,7 +395,7 @@
 
   /* ---------- friends ---------- */
   let games = null, joined = false, trouble = '', cur = null, stopHand = null;
-  const oops = e => toast(CLAUDE && e && (e.code === 'invalid_argument' || e.code === 'not_granted') ? 'This page can’t save that for you yet. You need an Editor invitation.' : 'That didn’t save. Check your connection and try again.');
+  const oops = e => toast(CLAUDE && e && (e.code === 'invalid_argument' || e.code === 'not_granted') ? 'This page can’t save that for you yet. You need an Editor invitation.' : e && e.code === 'refused' ? 'The database refused that. Its rules may need another look.' : 'That didn’t save. Check your connection and try again.');
   const nameOf = (g, s) => (g.seats[s] ? g.seats[s].n + (g.seats[s].b ? ' (bot)' : '') : 'Free seat');
   // every free chair is kept for one of the four, unless someone else already goes by that name
   const chairName = (g, s) => ([0, 1, 2, 3].some(x => g.seats[x] && g.seats[x].n.toLowerCase() === FOUR[s].toLowerCase()) ? '' : FOUR[s]);

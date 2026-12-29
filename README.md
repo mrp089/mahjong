@@ -16,9 +16,9 @@ The game waits for everyone, so each person plays whenever they have a moment. B
 
 The page knows people by the browser they sat down with. In another browser, or in the app on the home screen, open the same link or enter the game code, and the table asks who you are.
 
-This needs a small online database, set up once (next section). Until then, practice and the tile names work, and playing together says that it isn't switched on yet.
+Shared games are kept in a small online database, which this page already has. The next section is for anyone who wants to run a copy with a database of their own.
 
-## Switching on shared games
+## The database for shared games
 
 GitHub Pages only hands out files, so the moves are kept in a Firebase Realtime Database. The free Spark plan is enough and asks for no payment method.
 
