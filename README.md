@@ -1,6 +1,6 @@
 # Mahjong for four
 
-A mahjong table for the phone, with house rules. Practice against three bots, play with friends through the day, and learn the Chinese names of the tiles. In practice, a tapped tile says its name.
+A mahjong table for the phone, with house rules. Practice against three bots, play with friends through the day, and learn the Chinese names of the tiles. A tapped tile shows and says its name.
 
 **Play: https://mrp089.github.io/mahjong/**
 

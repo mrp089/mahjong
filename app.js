@@ -23,7 +23,6 @@
     return n;
   };
   const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
-  const ROSE = 'M12 1l2.3 8.7L23 12l-8.7 2.3L12 23l-2.3-8.7L1 12l8.7-2.3z';                     // between the four winds
   const TICK = 'M4 13l5 5L20 6', DASH = 'M5 12h14', EAR = 'M4 9.5v5h3.5L12 19V5L7.5 9.5H4zM16 9a4 4 0 010 6M18.6 6.2a8 8 0 010 11.6';
   const store = {
     get(k, d) { try { const v = localStorage.getItem('mj.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -35,12 +34,13 @@
   function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, 2600); }
 
   /* ---------- settings ---------- */
-  // Help at the table is set apart for practice and for games with friends, where it stays off until someone wants it.
-  const set = Object.assign({ labels: true, check: true, voice: true, labels2: false, check2: false }, store.get('settings', {}));
+  // Help at the table is set apart for practice and for games with friends, where labels and tips stay off until someone
+  // wants them. A tapped tile tells and says its name in both.
+  const set = Object.assign({ labels: true, check: true, voice: true, labels2: false, check2: false, voice2: true }, store.get('settings', {}));
   const which = k => (view === 'game' ? k + '2' : k), helps = k => set[which(k)];
   function showSettings() {
     document.body.classList.toggle('labels', helps('labels'));
-    const sw = { labels: helps('labels'), setLabels: set.labels, setCheck: set.check, setVoice: set.voice, setLabels2: set.labels2, setCheck2: set.check2 };
+    const sw = { labels: helps('labels'), setLabels: set.labels, setCheck: set.check, setVoice: set.voice, setLabels2: set.labels2, setCheck2: set.check2, setVoice2: set.voice2 };
     for (const id in sw) if ($(id)) $(id).setAttribute('aria-checked', sw[id]);
   }
   function applySettings() { showSettings(); store.set('settings', set); if (T) render(); }
@@ -251,7 +251,7 @@
       acts.push(b('Sort', sort));
       if (pick != null) {
         acts.push(b('Throw', () => play({ a: 'd', i: pick }), o.win ? '' : 'honey'));
-        return [words(p('now', big(MJ.name(pick >> 2))), helps('labels') ? chinese(pick >> 2) : null), row()];
+        return [words(p('now', big(MJ.name(pick >> 2))), chinese(pick >> 2)), row()];
       }
       if (T.mode === 'practice') acts.push(b('Hint', hint));
       const c = helps('check') && !o.win && g.drawn != null && MJ.check(g.hands[me], g.melds[me]);
@@ -269,8 +269,8 @@
 
   function tap(i) { tip = best = null; advice = ''; if (pick === i) return play({ a: 'd', i }); pick = i; hear(i >> 2); render(); }
   function sayName(k) { const n = NAMES.of(k); toast(`${n.h} ${n.p}: ${MJ.name(k)}`); hear(k); }
-  function hear(k) {                                               // in practice a tapped tile says its name
-    if (!T || T.mode !== 'practice' || !set.voice) return;
+  function hear(k) {                                               // a tapped tile says its name
+    if (!T || !helps('voice')) return;
     if (lit) { lit.classList.remove('on'); lit = null; }
     const c = NAMES.of(k).clip; sound.src = voice[c] || 'audio/' + c + '.mp3'; sound.play().catch(() => { /* the name is on the screen too */ });
   }
@@ -668,7 +668,7 @@
       suit(2, 'The red symbol under each number is 萬, ten thousand. Mainland China now writes it 万. The five on these tiles is 伍, the formal way to write 五.'),
       suit(0, 'Bǐng means a flat round cake.'),
       suit(1, 'Tiáo means a strip. The first one is a bird, so it goes by jī, chicken. It still counts as a one.'),
-      el('section', null, head('Winds'), el('p', null, 'Laid out like a compass. In Chinese, people name them clockwise from the east: dōng, nán, xī, běi.'), el('div', { cls: 'compass' }, [27, 28, 29, 30].map(k => card(k, N.of(k))), svg(ROSE)), el('small', null, 'Mainland China now writes 東 as 东.')),
+      el('section', null, head('Winds'), el('p', null, 'Laid out like a compass. In Chinese, people name them clockwise from the east: dōng, nán, xī, běi.'), el('div', { cls: 'compass' }, [27, 28, 29, 30].map(k => card(k, N.of(k)))), el('small', null, 'Mainland China now writes 東 as 东.')),
       el('section', null, head('Dragons'), el('p', null, 'Nobody says “dragon” in Chinese. Two go by the character on them, and the blank one is white. Mainland China now writes 發 as 发.'), el('div', { cls: 'cards' }, [31, 32, 33].map(k => card(k, N.of(k))))),
       el('section', null, head('What people call out'), el('div', { cls: 'calls' }, N.CALLS.map(o => say(o, el('span', { cls: 'han', lang: 'zh' }, o.h), el('span', null, el('b', { cls: 'p' }, o.p), ' (' + o.s + ')', el('br'), el('small', null, o.en)))))),
       el('section', { cls: 'note' }, el('small', null, 'Recordings: ', el('a', { href: 'https://github.com/hugolpz/audio-cmn/' }, 'Audio-CMN'), ' (CC BY-SA 4.0, 2015), Chen Wang, Hugo Pierre Lopez. Trimmed and joined for this page, under the same license.')));
@@ -698,7 +698,8 @@
     if (v !== 'practice' && v !== 'game') scrollTo(0, 0);
     if (v === 'home') drawResume();
     if (v === 'learn') drawLesson();
-    if (v === 'practice') { drive(); keepVoices(Array.from({ length: 34 }, (_, k) => NAMES.of(k).clip)); }
+    if (v === 'practice') drive();
+    if (v === 'practice' || v === 'game') keepVoices(Array.from({ length: 34 }, (_, k) => NAMES.of(k).clip));
     if (v === 'friends' || v === 'game') { connect(); drawLobby(); if (v === 'game') openGame(); }
   }
   let from = '';
@@ -720,7 +721,7 @@
   });
   $('goPractice').addEventListener('click', chooseBots);
   $('labels').addEventListener('click', () => flip(which('labels'))());                              // the one for this table
-  for (const [id, k] of [['setLabels', 'labels'], ['setCheck', 'check'], ['setVoice', 'voice'], ['setLabels2', 'labels2'], ['setCheck2', 'check2']]) if ($(id)) $(id).addEventListener('click', flip(k));
+  for (const [id, k] of [['setLabels', 'labels'], ['setCheck', 'check'], ['setVoice', 'voice'], ['setLabels2', 'labels2'], ['setCheck2', 'check2'], ['setVoice2', 'voice2']]) if ($(id)) $(id).addEventListener('click', flip(k));
   $('menu').addEventListener('click', tableMenu);
   for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => $(b.dataset.open).showModal());
   addEventListener('hashchange', route);
