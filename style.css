@@ -44,6 +44,7 @@ small{font-size:15px;color:var(--soft)}
 .sw[aria-checked=true] i{background:var(--honey)}
 .sw[aria-checked=true] i::after{transform:translateX(16px);background:var(--ink)}
 .sw.row{display:flex;justify-content:space-between;width:100%;padding:12px 0;border-top:1px solid #3a3a42;text-align:start;font-size:18px}
+.group h3{font-size:16px;color:var(--honey2);padding-bottom:8px}
 .sw.row small{display:block;font-weight:500;line-height:1.25;margin-top:2px}
 
 /* tiles: one sheet, 9 across and 4 down; the labelled sheet has a taller front edge */

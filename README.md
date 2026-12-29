@@ -18,6 +18,8 @@ The page knows people by the browser they sat down with. In another browser, or 
 
 Shared games are kept in a small online database, which this page already has. The next section is for anyone who wants to run a copy with a database of their own.
 
+Labels and tips are on in practice and off in games with friends. **Settings** has a switch for each.
+
 ## The database for shared games
 
 GitHub Pages only hands out files, so the moves are kept in a Firebase Realtime Database. The free Spark plan is enough and asks for no payment method.

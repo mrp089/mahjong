@@ -34,15 +34,15 @@
   function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').hidden = true; }, 2600); }
 
   /* ---------- settings ---------- */
-  const set = Object.assign({ labels: true, check: true, voice: true }, store.get('settings', {}));
-  function applySettings() {
-    document.body.classList.toggle('labels', set.labels);
-    for (const id of ['labels', 'setLabels']) $(id).setAttribute('aria-checked', set.labels);
-    $('setCheck').setAttribute('aria-checked', set.check);
-    if ($('setVoice')) $('setVoice').setAttribute('aria-checked', set.voice);
-    store.set('settings', set);
-    if (T) render();
+  // Help at the table is set apart for practice and for games with friends, where it stays off until someone wants it.
+  const set = Object.assign({ labels: true, check: true, voice: true, labels2: false, check2: false }, store.get('settings', {}));
+  const which = k => (view === 'game' ? k + '2' : k), helps = k => set[which(k)];
+  function showSettings() {
+    document.body.classList.toggle('labels', helps('labels'));
+    const sw = { labels: helps('labels'), setLabels: set.labels, setCheck: set.check, setVoice: set.voice, setLabels2: set.labels2, setCheck2: set.check2 };
+    for (const id in sw) if ($(id)) $(id).setAttribute('aria-checked', sw[id]);
   }
+  function applySettings() { showSettings(); store.set('settings', set); if (T) render(); }
   const flip = k => () => { set[k] = !set[k]; applySettings(); };
 
   /* ---------- tiles ---------- */
@@ -206,7 +206,7 @@
     return r.length > 1 ? [list(r.map(k => String(k % 9 + 1)), 'or') + ' ' + MJ.SUITS[s]] : r.map(MJ.name);
   }).concat(ks.filter(k => k > 26).map(MJ.name)), 'or');
   function needs(g, me) {
-    if (!set.check || T.watch || g.phase === 'over') return null;
+    if (!helps('check') || T.watch || g.phase === 'over') return null;
     const ids = g.hands[me], ms = g.melds[me], key = ids.join() + '|' + ms.length + MJ.doorOpen(ms);
     if (known.key !== key) known = { key, node: judge(ids, ms) };
     return known.node;
@@ -242,7 +242,7 @@
       }
       acts.push(b('Pass', () => play({ a: 'x' }), good('x')));
       if (T.mode === 'practice') acts.push(b('Hint', hint, 'ghost'));
-      return [tile(k, 'big thrown'), el('div', { cls: 'words offer' }, p('now', o.win ? 'You can win!' : big(MJ.name(k))), set.labels ? chinese(k) : null, row())];
+      return [tile(k, 'big thrown'), el('div', { cls: 'words offer' }, p('now', o.win ? 'You can win!' : big(MJ.name(k))), helps('labels') ? chinese(k) : null, row())];
     }
     if (o) {
       if (o.win) acts.push(b('Win', () => play({ a: 'w' }), 'red' + good('w')));
@@ -250,10 +250,10 @@
       acts.push(b('Sort', sort));
       if (pick != null) {
         acts.push(b('Throw', () => play({ a: 'd', i: pick }), o.win ? '' : 'honey'));
-        return [words(p('now', big(MJ.name(pick >> 2))), set.labels ? chinese(pick >> 2) : null), row()];
+        return [words(p('now', big(MJ.name(pick >> 2))), helps('labels') ? chinese(pick >> 2) : null), row()];
       }
       if (T.mode === 'practice') acts.push(b('Hint', hint));
-      const c = !o.win && g.drawn != null && MJ.check(g.hands[me], g.melds[me]);
+      const c = helps('check') && !o.win && g.drawn != null && MJ.check(g.hands[me], g.melds[me]);
       const stuck = c && c.shape ? (!c.door ? 'Complete, but the door is closed' : c.suits.length < 3 ? 'Complete, but a suit is missing' : !c.edge ? 'Complete, but no 1, 9 or honor' : 'Complete, but the pair is 2s or 8s') : '';
       return [words(p('now', o.win ? 'You can win!' : advice || stuck || 'Your turn'), needs(g, me)), row()];
     }
@@ -686,7 +686,7 @@
     $('goPractice').classList.toggle('honey', !out.length);
   }
   function show(v) {
-    view = v;
+    view = v; showSettings();
     clearTimeout(clock);
     if (v !== 'game') { leaveHand(); clearTable(); }
     if (v === 'practice') {
@@ -718,10 +718,8 @@
     if (e.target === d && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) d.close();
   });
   $('goPractice').addEventListener('click', chooseBots);
-  $('labels').addEventListener('click', flip('labels'));
-  $('setLabels').addEventListener('click', flip('labels'));
-  $('setCheck').addEventListener('click', flip('check'));
-  if ($('setVoice')) $('setVoice').addEventListener('click', flip('voice'));
+  $('labels').addEventListener('click', () => flip(which('labels'))());                              // the one for this table
+  for (const [id, k] of [['setLabels', 'labels'], ['setCheck', 'check'], ['setVoice', 'voice'], ['setLabels2', 'labels2'], ['setCheck2', 'check2']]) if ($(id)) $(id).addEventListener('click', flip(k));
   $('menu').addEventListener('click', tableMenu);
   for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => $(b.dataset.open).showModal());
   addEventListener('hashchange', route);

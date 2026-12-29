@@ -16,7 +16,7 @@
 <meta property="og:title" content="Mahjong">
 <meta property="og:description" content="Practice with bots, or play with friends whenever you have a moment.">
 <meta property="og:image" content="https://mrp089.github.io/mahjong/preview.jpg">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body class="labels">
 
@@ -104,9 +104,15 @@
 
 <dialog id="settings"><div class="sheet">
   <h2>Settings</h2>
-  <button class="sw row" type="button" id="setLabels" role="switch"><span>Labels on your tiles<small>The number, or East, Red and so on, along the front edge</small></span><i></i></button>
-  <button class="sw row" type="button" id="setCheck" role="switch"><span>Winning checklist<small>What your hand still needs before it may win</small></span><i></i></button>
-  <button class="sw row" type="button" id="setVoice" role="switch"><span>Read tiles aloud<small>In practice, a tapped tile says its Chinese name</small></span><i></i></button>
+  <section class="group"><h3>Practice</h3>
+    <button class="sw row" type="button" id="setLabels" role="switch"><span>Labels on your tiles<small>The number, or East, Red and so on, along the front edge</small></span><i></i></button>
+    <button class="sw row" type="button" id="setCheck" role="switch"><span>Tips<small>What your hand still needs before it may win</small></span><i></i></button>
+    <button class="sw row" type="button" id="setVoice" role="switch"><span>Read tiles aloud<small>A tapped tile says its Chinese name</small></span><i></i></button>
+  </section>
+  <section class="group"><h3>With friends</h3>
+    <button class="sw row" type="button" id="setLabels2" role="switch"><span>Labels on your tiles</span><i></i></button>
+    <button class="sw row" type="button" id="setCheck2" role="switch"><span>Tips</span><i></i></button>
+  </section>
   <button class="btn honey" type="button" data-close>Done</button>
 </div></dialog>
 
@@ -114,12 +120,12 @@
 <dialog id="result"><div id="resultBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="engine.js?v=5"></script>
-<script src="bots.js?v=5"></script>
-<script src="names.js?v=5"></script>
-<script src="config.js?v=5"></script>
-<script src="cloud.js?v=5"></script>
-<script src="net.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="engine.js?v=6"></script>
+<script src="bots.js?v=6"></script>
+<script src="names.js?v=6"></script>
+<script src="config.js?v=6"></script>
+<script src="cloud.js?v=6"></script>
+<script src="net.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
