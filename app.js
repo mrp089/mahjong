@@ -56,9 +56,10 @@
     }
     return null;
   }
-  Promise.all([kept('tiles.webp'), kept('tiles-labels.webp')]).then(([plain, marked]) => {
+  Promise.all([kept('tiles.webp?v=9'), kept('tiles-labels.webp?v=9')]).then(([plain, marked]) => {
     const css = [];                                                // if one of the two can't be had, the other stands in for it
-    if (plain) css.push(`.t{background-image:url(${plain})}`); else if (marked) css.push(`.t{background-image:url(${marked});aspect-ratio:94/146}`);
+    const dim = u => `.t.old{background-image:linear-gradient(rgba(18,15,18,.4),rgba(18,15,18,.4)),url(${u})}`;
+    if (plain) css.push(`.t{background-image:url(${plain})}` + dim(plain)); else if (marked) css.push(`.t{background-image:url(${marked});aspect-ratio:94/146}` + dim(marked));
     if (marked) css.push(`.labels .t.big{background-image:url(${marked})}`); else if (plain) css.push(`.labels .t.big{background-image:url(${plain});aspect-ratio:94/138}`);
     document.head.append(el('style', null, css.join('')));
   });
@@ -68,6 +69,31 @@
   const mineTile = (i, cls, up) => el('button', { cls: 't big ' + cls, style: at(i >> 2), type: 'button', 'aria-label': MJ.name(i >> 2), 'aria-pressed': String(up), 'data-i': i });
   const setOf = (m, stack) => el('span', { cls: 'set' + (stack && m.t !== 'chow' ? ' pile' : '') }, m.i.map((i, n) => tile(m.t === 'hidden' && (n === 0 || (n === 3 && !stack)) ? BACK : i >> 2)));
   const byKind = ids => ids.slice().sort((a, b) => (a >> 2) - (b >> 2) || a - b);
+
+  /* ---------- the open case on the start screen ---------- */
+  // Packed like the real one: a top row lying on its side with the dice, then rows with a few tiles face down.
+  const code = c => (c === '--' ? BACK : c[0] === 'c' ? +c[1] - 1 : c[0] === 's' ? +c[1] + 8 : c[0] === 'm' ? +c[1] + 17 : 27 + ['we', 'ws', 'ww', 'wn', 'dr', 'dg', 'dw'].indexOf(c));
+  const rows = t => t.split('/').map(r => r.trim().split(/\s+/).map(code));
+  const SIDE = rows('m5 m5 dw dg c7 c9 -- -- c6 m7')[0];
+  const WIDE = rows(`-- -- -- -- c9 m6 s5 dw ws ww dg ww / -- c8 s5 s4 -- wn dg ws dw s2 ww -- / c4 c5 s7 -- dr m2 s2 c1 m3 c5 dg we / m9 s8 m6 m4 m5 s7 c7 s1 c3 ww -- dr / we s8 we s2 c7 c2 -- -- c3 c8 s5 c3 / s3 m8 -- c6 s6 m1 s1 dr c1 m7 s9 m2`);
+  const SLIM = rows(`c9 -- m6 s5 dw ws ww / c8 s4 wn c1 -- s2 dg / m9 s8 -- s1 m5 s7 c3 / dr m2 c7 -- m3 c5 we / -- c2 we s9 m4 -- dr / c4 m7 s3 dg -- c6 m8 / s6 -- c1 ws m1 s1 --`);
+  function packCase() {
+    const box = $('tray'), room = box.parentElement, W = room.clientWidth, H = room.clientHeight;
+    if (!W || $('home').hidden) return;
+    // tiles about 48 wide, and as many whole rows as fit with little leather left over
+    let fit = null;
+    for (let n = Math.max(5, Math.floor(W / 62)); n <= Math.min(12, Math.max(5, Math.floor(W / 44))); n++) {
+      const w = (W - 12) / n, r = Math.min(WIDE.length, Math.floor((H - 12 - w * 1.13) / (w * 1.3))); if (r < 1) continue;
+      const left = H - 12 - w * (1.13 + 1.3 * r) + Math.abs(w - 48) * 1.5; if (!fit || left < fit.left) fit = { n, w, r, left };
+    }
+    fit = fit || { n: 7, w: (W - 12) / 7, r: 1 };
+    const { n, w, r } = fit, flat = (k, turn) => el('i', { cls: 'lay ' + turn }, el('i', { cls: 't', style: at(k) })), many = Math.floor((n - 1.7) / 1.275);
+    box.style.setProperty('--w', w.toFixed(2) + 'px');
+    box.replaceChildren(
+      el('div', { cls: 'row side' }, SIDE.slice(0, many).map((k, i) => flat(k, i % 2 ? 'r' : 'l')), el('img', { src: 'dice.svg', alt: '' })),
+      ...(n > 7 ? WIDE : SLIM).slice(0, r).map(R => el('div', { cls: 'row' }, R.slice(0, n).map(k => el('i', { cls: 't', style: at(k) })))));
+  }
+  new ResizeObserver(packCase).observe(document.querySelector('.well'));
 
   /* ---------- the table ---------- */
   let T = null;            // what is on the table: {mode, g, me, names, bots, hand, wins, desk, watch, game}

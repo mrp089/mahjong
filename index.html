@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Mahjong table</title>
-<meta name="claude:search" content="A mahjong game for the phone with honey-yellow tiles on a dark embroidered cloth. Practice against three bots of different skill, or play a game with three friends who join by name and take their turns whenever they have a moment. A learning page teaches the Chinese names of all 34 tiles with recordings. House rules: open the door with a pung, no pair of 2s or 8s.">
+<meta name="claude:search" content="A mahjong game for the phone with butter-yellow tiles on a dark embroidered cloth. Practice against three bots of different skill, or play a game with three friends who join by name and take their turns whenever they have a moment. A learning page teaches the Chinese names of all 34 tiles with recordings. House rules: open the door with a pung, no pair of 2s or 8s.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Mahjong for four: practice with bots, play with friends whenever you have a moment, and learn the Chinese tile names.">
-<meta name="theme-color" content="#131316">
+<meta name="theme-color" content="#121114">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mahjong">
 <link rel="icon" type="image/png" href="favicon-32.png">
@@ -16,21 +16,23 @@
 <meta property="og:title" content="Mahjong">
 <meta property="og:description" content="Practice with bots, or play with friends whenever you have a moment.">
 <meta property="og:image" content="https://mrp089.github.io/mahjong/preview.jpg">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body class="labels">
 
 <!-- Start screen -->
 <main id="home" class="view">
   <div class="top"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div>
-  <img class="hero" src="hero.svg" alt="Five mahjong tiles fanned out on a dark embroidered cloth: nine ten thousands, East, the chicken, eight circles and Red">
+  <div class="case">
+  <div class="well"><div id="tray" role="img" aria-label="The open case: rows of mahjong tiles, a few of them face down, and two dice"></div></div>
   <div class="start">
-    <h1>Mahjong</h1>
+    <h1><svg viewBox="0 0 220 100" aria-hidden="true"><path d="M100.2 21.6V16.0H62.2V0.0H51.0V16.0H18.3L18.4 15.0L7.2 14.5L0.0 99.2L11.2 99.7L15.8 44.7H28.8L16.2 94.0L25.2 95.2L34.5 59.1V100.0H44.1V62.9L52.6 74.9L58.7 72.2L52.1 93.8L61.2 95.5L71.7 60.8V100.0H81.3V56.5L90.9 95.2L100.0 94.0L87.9 45.6H99.7V40.0H81.3V25.8H71.7V40.0H56.6V45.6H66.9L59.2 70.6L44.1 49.2V44.7H53.6V39.1H44.1V26.6H34.5V39.1H16.3L17.8 21.6ZM173.8 69.8 167.3 74.2 185.2 87.3 191.7 82.9ZM201.2 32.4V60.3H163.0V65.9H201.2V91.9L185.3 90.6L184.4 96.2L212.3 98.5V65.9H217.7V60.3H212.3V32.4ZM204.4 8.5 193.0 22.0 179.5 15.0 177.4 17.1 184.8 8.5ZM133.3 33.8V-0.6H122.1V39.4H145.8V52.9H121.3V58.5H127.7L120.2 99.3L131.2 100.2L138.7 58.5H145.8V100.6H157.0V-0.2H145.8V33.8ZM188.5 27.3 183.4 33.4 168.7 25.9 163.6 31.0 178.8 38.7 165.3 54.8 174.0 58.3 220.5 2.9H189.5L191.3 0.8L182.7 -2.7L162.3 21.3L170.9 24.8L174.8 20.2Z"/></svg>Mahjong</h1>
     <div id="resume"></div>
     <button class="btn honey" id="goPractice">Practice with bots</button>
     <a class="btn" href="#friends" id="goFriends">Play with friends</a>
     <a class="btn" href="#learn">Learn the tile names</a>
     <p class="links"><a href="#rules">Rules at this table</a> <button class="link" data-open="settings">Settings</button></p>
+  </div>
   </div>
 </main>
 
@@ -121,12 +123,12 @@
 <dialog id="result"><div id="resultBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="engine.js?v=8"></script>
-<script src="bots.js?v=8"></script>
-<script src="names.js?v=8"></script>
-<script src="config.js?v=8"></script>
-<script src="cloud.js?v=8"></script>
-<script src="net.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="engine.js?v=9"></script>
+<script src="bots.js?v=9"></script>
+<script src="names.js?v=9"></script>
+<script src="config.js?v=9"></script>
+<script src="cloud.js?v=9"></script>
+<script src="net.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

@@ -54,6 +54,7 @@ The page has the full list under **Rules**.
 | `engine.js` | The rules |
 | `bots.js` | The three bots |
 | `names.js`, `audio/` | Tile names, and how they are pronounced |
+| `tiles.webp`, `tiles-labels.webp`, `cloth.webp`, `leather.webp`, `dice.svg` | The tiles, the cloth and the case |
 | `net.js` | Games with friends |
 | `cloud.js`, `config.js`, `firebase-rules.json` | Where those games are kept |
 
@@ -62,4 +63,5 @@ There is nothing to build. To try it on a computer, run `python3 -m http.server`
 ## Credits
 
 - Recordings: [Audio-CMN](https://github.com/hugolpz/audio-cmn) by Chen Wang and Hugo Pierre Lopez, 2015, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Trimmed and joined for this page, under the same license.
-- Lettering: [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), under the SIL Open Font License (`fonts/OFL.txt`). The brush characters on the tiles are drawn after Yuji Boku, under the same license.
+- Lettering: [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans), under the SIL Open Font License (`fonts/OFL.txt`). 麻將 on the start page is set in [LXGW Marker Gothic](https://github.com/lxgw/LxgwMarkerGothic), under the same license.
+- Tiles, tablecloth and case: drawn after photos of the set this table really plays with. The characters on the tiles are traced from it.
