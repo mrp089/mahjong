@@ -56,7 +56,7 @@
     }
     return null;
   }
-  Promise.all([kept('tiles.webp?v=9'), kept('tiles-labels.webp?v=9')]).then(([plain, marked]) => {
+  Promise.all([kept('tiles.webp?v=10'), kept('tiles-labels.webp?v=10')]).then(([plain, marked]) => {
     const css = [];                                                // if one of the two can't be had, the other stands in for it
     const dim = u => `.t.old{background-image:linear-gradient(rgba(18,15,18,.4),rgba(18,15,18,.4)),url(${u})}`;
     if (plain) css.push(`.t{background-image:url(${plain})}` + dim(plain)); else if (marked) css.push(`.t{background-image:url(${marked});aspect-ratio:94/146}` + dim(marked));
@@ -135,7 +135,10 @@
     setsSeen = now;
 
     // tiles thrown before your own last throw step back a little, so what's new stands out
-    let since = 0; for (let n = g.log.length - 1; n >= 0 && !(g.log[n].e === 'throw' && g.log[n].s === me); n--) if (g.log[n].e === 'throw') since++; else if ('pung chow kong'.includes(g.log[n].e)) since--;
+    let since = 0, taken = 0;                                     // a taken tile is the one thrown just before
+    for (let n = g.log.length - 1; n >= 0 && !(g.log[n].e === 'throw' && g.log[n].s === me); n--) {
+      if (g.log[n].e !== 'throw') taken += ['pung', 'chow', 'kong'].includes(g.log[n].e) || g.log[n].how === 'throw'; else if (taken) taken--; else since++;
+    }
     const newest = g.pool.at(-1), fresh = newest !== lastSeen, old = T.watch ? 0 : g.pool.length - since;
     $('pool').replaceChildren(...g.pool.map((i, n) => tile(i >> 2, (n < old ? 'old' : '') + (n === g.pool.length - 1 ? ' last' + (fresh ? ' pop' : '') : ''))));
     lastSeen = newest;

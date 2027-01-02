@@ -50,9 +50,9 @@ small{font-size:15px;color:var(--soft)}
 
 /* tiles: one sheet, 9 across and 4 down; the labelled sheet has a taller front edge */
 /* the picture's address stands alone: next to a variable, iPhones look for it in the wrong place */
-.t{display:block;flex:none;width:var(--w,40px);aspect-ratio:94/138;background-image:url(tiles.webp?v=9);background-position:var(--x,0) var(--y,0);background-size:900% 400%;background-repeat:no-repeat}
-.labels .t.big{aspect-ratio:94/146;background-image:url(tiles-labels.webp?v=9)}
-.t.old{background-image:linear-gradient(rgba(18,15,18,.4),rgba(18,15,18,.4)),url(tiles.webp?v=9);background-position:0 0,var(--x,0) var(--y,0);background-size:100% 100%,900% 400%}
+.t{display:block;flex:none;width:var(--w,40px);aspect-ratio:94/138;background-image:url(tiles.webp?v=10);background-position:var(--x,0) var(--y,0);background-size:900% 400%;background-repeat:no-repeat}
+.labels .t.big{aspect-ratio:94/146;background-image:url(tiles-labels.webp?v=10)}
+.t.old{background-image:linear-gradient(rgba(18,15,18,.4),rgba(18,15,18,.4)),url(tiles.webp?v=10);background-position:0 0,var(--x,0) var(--y,0);background-size:100% 100%,900% 400%}
 
 /* start screen: the case lies open on the cloth */
 #home{min-height:100%;display:grid;padding:10px;background:#121114 url(cloth.webp) 50% 0/680px}
