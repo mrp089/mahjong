@@ -9,8 +9,8 @@
     { h: '七', p: 'qī', s: 'chee' }, { h: '八', p: 'bā', s: 'bah' }, { h: '九', p: 'jiǔ', s: 'jyoh' }];
 
   const SUITS = [
-    { key: 'c', h: '饼', p: 'bǐng', s: 'bing', en: 'flat round cakes', title: 'Circles', clip: 'bing', also: { h: '筒', p: 'tǒng', clip: 'tong' } },
-    { key: 's', h: '条', p: 'tiáo', s: 'tyow', en: 'strips', title: 'Sticks', clip: 'tiao', also: { h: '索', p: 'suǒ', clip: 'suo' } },
+    { key: 'c', h: '饼', p: 'bǐng', s: 'bing', en: 'flat round cakes', title: 'Circles', clip: 'bing' },
+    { key: 's', h: '条', p: 'tiáo', s: 'tyow', en: 'strips', title: 'Sticks', clip: 'tiao' },
     { key: 'm', h: '万', p: 'wàn', s: 'wahn', en: 'ten thousand', title: 'Ten thousands', clip: 'wan' }];
 
   const HONOURS = [
@@ -25,7 +25,6 @@
   const CALLS = [
     { h: '碰', p: 'pèng', s: 'pung', en: 'Pung: I take it for three of a kind', clip: 'peng' },
     { h: '吃', p: 'chī', s: 'chrr', en: 'Series: I take it for a run (“eat”)', clip: 'chi' },
-    { h: '杠', p: 'gàng', s: 'gahng', en: 'Kong: four of a kind', clip: 'gang' },
     { h: '开门', p: 'kāi mén', s: 'kigh mun', en: 'Open the door', clip: 'kaimen' },
     { h: '听牌', p: 'tīng pái', s: 'ting pie', en: 'One tile from winning (“listening”)', clip: 'ting' },
     { h: '胡', p: 'hú', s: 'hoo', en: 'I win', clip: 'hu' }];
