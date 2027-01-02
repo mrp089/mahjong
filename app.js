@@ -658,7 +658,7 @@
   function tableMenu() {
     const g = T.g, body = [];
     body.push(el('ol', { cls: 'log' }, g.log.length ? g.log.slice().reverse().map(e => el('li', null, tell(e))) : el('li', null, 'No moves yet')));
-    const acts = [el('a', { cls: 'btn s', href: '#rules', on: () => $('more').close() }, 'Rules'), el('button', { cls: 'btn s', type: 'button', on: () => { $('more').close(); $('settings').showModal(); } }, 'Settings')];
+    const acts = [el('a', { cls: 'btn s', href: '#rules', on: () => $('more').close() }, 'Rules'), el('a', { cls: 'btn s', href: '#strategy', on: () => $('more').close() }, 'Strategy'), el('button', { cls: 'btn s', type: 'button', on: () => { $('more').close(); $('settings').showModal(); } }, 'Settings')];
     if (T.mode === 'practice') acts.push(el('button', { cls: 'btn s', type: 'button', on: () => { $('more').close(); chooseBots(); } }, 'New game'));
     else {
       acts.push(el('button', { cls: 'btn s', type: 'button', on: () => send('Our mahjong game: ', T.game.code, 'Link copied') }, canShare ? 'Send the link' : 'Copy the link'));
@@ -705,6 +705,44 @@
   }
   $('quiz').addEventListener('click', () => { const on = $('quiz').getAttribute('aria-checked') !== 'true'; $('quiz').setAttribute('aria-checked', on); $('lesson').classList.toggle('quiz', on); for (const c of $('lesson').querySelectorAll('.seen')) c.classList.remove('seen'); });
 
+  /* ---------- strategy ---------- */
+  // What won most in simulated hands with the rules at this table. cost: wins lost per 100 hands by someone who ignores the
+  // rule but otherwise plays as well as the best player found, against three beginners, steady, strong or expert players.
+  const AGAINST = [
+    { who: 'Beginners', say: 'Good play wins about 75 of 100 hands here. Hands last longer, so you have time to build yours.', sets: 'They need just one more tile only 13 times in 100. Carry on with your hand.', block: 16, order: [1, 2, 0, 3, 4, 5] },
+    { who: 'Steady', say: 'Good play wins about 34 of 100 hands here. An even share is 25.', sets: 'They need just one more tile about 3 times in 4. Hurry: take whatever helps you.', block: 3 },
+    { who: 'Strong', say: 'Even the best play only wins an even share here, 25 of 100 hands. Speed decides.', sets: 'They need just one more tile about 3 times in 4. Hurry: take whatever helps you.', block: 1 },
+    { who: 'Experts', say: 'Everyone wins an even share here, 25 of 100 hands. The same rules count as against strong players.', sets: 'They need just one more tile about 4 times in 5. Hurry: take whatever helps you.', block: 2 }];
+  const TACTICS = [
+    { b: 'Open with the first pung you can get.', p: 'Don’t wait until your hand is nearly finished.', cost: [19, 15, 12, 12] },
+    { b: 'Throw the least useful tile first.', rows: [['ws dg', 'single winds and dragons, first any already on the table'], ['c1 s9 m2', 'lone 1s, 2s, 8s and 9s'], ['m5', 'lone middle tiles'], ['s4 s6', 'two tiles that only one tile completes']], cost: [24, 14, 11, 12] },
+    { b: 'Plan for all three suits from the start.', p: 'You also need a 1, 9, wind or dragon, and a pair that isn’t 2s or 8s.', cost: [24, 11, 8, 9] },
+    { b: 'Keep your pairs.', p: 'While your door is closed, they are what opens it.', cost: [13, 9, 6, 6] },
+    { b: 'Once open, take what brings you closer.', p: 'Leave everything else.', cost: [13, 8, 6, 7] },
+    { b: 'Wait on two tiles, not one.', rows: [['s4 s5', 'wins with 3 or 6'], ['s4 s6', 'wins only with 5']], cost: [4, 3, 3, 3] }];
+  function drawTactics() {
+    if ($('tactics').childElementCount) return;
+    const rows = r => el('ul', { cls: 'order' }, r.map(([t, x]) => el('li', null, el('span', { cls: 'ex', 'aria-hidden': 'true' }, t.split(' ').map(c => el('i', { cls: 't', style: at(code(c)) }))), el('span', null, x))));
+    const card = (title, text, r, cost) => el('li', null, el('b', null, title), cost == null ? null : el('em', null, '\u2212' + cost), text ? el('p', null, text) : null, r ? rows(r) : null);
+    const lead = el('p', { 'aria-live': 'polite' }), rank = el('ol', { cls: 'rank' }), acts = el('ul', { cls: 'ifs' });
+    const against = n => {
+      const A = AGAINST[n]; lead.textContent = A.say;
+      // costs a point apart are as good as equal, so the order only changes where the gap is clear: against beginners
+      rank.replaceChildren(...(A.order || [0, 1, 2, 3, 4, 5]).map(i => TACTICS[i]).map(o => card(o.b, o.p, o.rows, o.cost[n])));
+      acts.replaceChildren(
+        card('Someone throws a tile you have a pair of.', 'Door closed: take it. Door open: take it only if it brings you closer. The same goes for a series.'),
+        card('Someone shows three sets.', A.sets),
+        card('You’d rather block them.', 'Don’t. Throwing only safe tiles loses you ' + A.block + (A.block > 1 ? ' wins' : ' win') + ' in 100, and the others win more, not less.'));
+    };
+    $('tactics').replaceChildren(el('div', { cls: 'tactics' },
+      el('fieldset', { cls: 'pick four' }, el('legend', null, 'Who are you playing?'), el('div', null, AGAINST.map((a, n) => el('label', null, Object.assign(el('input', { type: 'radio', name: 'against', value: n, on: () => against(n) }), { checked: n === 1 }), a.who)))),
+      lead, el('h2', null, 'Most important first'), el('p', { cls: 'soft' }, 'The number is how many wins you lose in 100 hands if you don’t.'), rank,
+      el('p', { cls: 'note' }, 'New to the game? Learn what to throw first. That alone takes a beginner from 3 wins in 100 hands to 19 against steady players.'),
+      el('h2', null, 'When others act'), acts,
+      el('small', null, 'From several hundred thousand simulated hands with the rules at this table, played by the computer. People may play differently.')));
+    against(1);
+  }
+
   /* ---------- moving between screens ---------- */
   let view = '', gameCode = '';
   function drawResume() {
@@ -722,11 +760,12 @@
     if (v === 'practice') {
       if (!T || T.mode !== 'practice') { const p = store.get('practice'); if (!p || p.v !== 1) { location.replace('#home'); return; } toTable(p); lastSeen = p.g.pool.at(-1); }
     } else if (T && T.mode === 'practice') T = null;
-    for (const id of ['home', 'table', 'friends', 'learn', 'rules']) $(id).hidden = id !== (v === 'practice' ? 'table' : v === 'game' ? 'friends' : v);
+    for (const id of ['home', 'table', 'friends', 'learn', 'strategy', 'rules']) $(id).hidden = id !== (v === 'practice' ? 'table' : v === 'game' ? 'friends' : v);
     $('leave').href = v === 'game' ? '#friends' : '#home';
     if (v !== 'practice' && v !== 'game') scrollTo(0, 0);
     if (v === 'home') drawResume();
     if (v === 'learn') drawLesson();
+    if (v === 'strategy') drawTactics();
     if (v === 'practice') drive();
     if (v === 'practice' || v === 'game') keepVoices(Array.from({ length: 34 }, (_, k) => NAMES.of(k).clip));
     if (v === 'friends' || v === 'game') { connect(); drawLobby(); if (v === 'game') openGame(); }
@@ -736,11 +775,11 @@
     typing = false;
     const h = location.hash.slice(1), m = /^g-([a-z0-9]{4,12})$/.exec(h);
     for (const d of document.querySelectorAll('dialog[open]')) d.close();
-    // "back" from the rules returns to wherever you were
-    if (h === 'rules') $('rules').querySelector('.ib').href = from && from !== 'rules' ? '#' + from : '#home';
+    // "back" from the rules or the strategy returns to wherever you were
+    if (h === 'rules' || h === 'strategy') $(h).querySelector('.ib').href = from && from !== h ? '#' + from : '#home';
     from = h;
     if (m) { gameCode = m[1]; Net.know(gameCode); return show('game'); }
-    show(['practice', 'friends', 'learn', 'rules'].includes(h) ? h : 'home');
+    show(['practice', 'friends', 'learn', 'strategy', 'rules'].includes(h) ? h : 'home');
   }
 
   for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => b.closest('dialog').close());

@@ -44,7 +44,7 @@ The address is visible to everyone, which is fine: the rules decide what people 
 - With four tiles left in your hand, you can take a tile only to win.
 - A hand made only of pungs is free of that last limit and may have a pair of 2s or 8s.
 
-The page has the full list under **Rules**.
+The page has the full list under **Rules**. **Strategy** shows what won most in several hundred thousand simulated hands with these rules, against players of four different skill levels.
 
 ## Files
 

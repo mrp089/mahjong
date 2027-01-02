@@ -16,7 +16,7 @@
 <meta property="og:title" content="Mahjong">
 <meta property="og:description" content="Practice with bots, or play with friends whenever you have a moment.">
 <meta property="og:image" content="https://mrp089.github.io/mahjong/preview.jpg">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body class="labels">
 
@@ -31,7 +31,7 @@
     <button class="btn honey" id="goPractice">Practice with bots</button>
     <a class="btn" href="#friends" id="goFriends">Play with friends</a>
     <a class="btn" href="#learn">Learn the tile names</a>
-    <p class="links"><a href="#rules">Rules at this table</a> <button class="link" data-open="settings">Settings</button></p>
+    <p class="links"><a href="#rules">Rules</a> <a href="#strategy">Strategy</a> <button class="link" data-open="settings">Settings</button></p>
   </div>
   </div>
 </main>
@@ -63,6 +63,12 @@
   <header class="pbar"><a class="ib" href="#home" aria-label="Back to the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Tile names</h1>
     <button class="sw" id="quiz" role="switch" aria-checked="false"><span>Test yourself</span><i></i></button></header>
   <div id="lesson"></div>
+</main>
+
+<!-- Strategy: what won most in simulated hands -->
+<main id="strategy" class="view page" hidden>
+  <header class="pbar"><a class="ib" href="#home" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Strategy</h1></header>
+  <div id="tactics"></div>
 </main>
 
 <!-- Rules -->
@@ -123,12 +129,12 @@
 <dialog id="result"><div id="resultBody"></div></dialog>
 <div id="toast" role="status" hidden></div>
 
-<script src="engine.js?v=11"></script>
-<script src="bots.js?v=11"></script>
-<script src="names.js?v=11"></script>
-<script src="config.js?v=11"></script>
-<script src="cloud.js?v=11"></script>
-<script src="net.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="engine.js?v=12"></script>
+<script src="bots.js?v=12"></script>
+<script src="names.js?v=12"></script>
+<script src="config.js?v=12"></script>
+<script src="cloud.js?v=12"></script>
+<script src="net.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
